@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نجوم الحروف ✨ - النسخة المضمونة</title>
+    
+    <!-- تحميل الخطوط مع بدائل احتياطية -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Noto+Naskh+Arabic:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #FF6B6B;
+            --secondary: #4ECDC4;
+            --accent: #FFE66D;
+            --success: #95E1D3;
+            --danger: #F38181;
+            --dark: #2D3436;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        /* ضمان عرض الحروف العربية بشكل صحيح */
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            font-family: 'Cairo', 'Noto Naskh Arabic', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            color: var(--dark);
+            overflow-x: hidden;
+        }
+
+        footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            text-align: center;
+            padding: 15px;
+            font-size: 16px;
+            z-index: 1000;
+        }
+
+        .container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            padding-bottom: 80px;
+        }
+
+        .screen {
+            display: none;
+            width: 100%;
+            max-width: 900px;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .screen.active { display: flex; flex-direction: column; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* شاشة الحروف */
+        .letter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+            gap: 15px;
+            background: white;
+            padding: 30px;
+            border-radius: 30px;
+            box-shadow: var(--shadow);
+        }
+
+        .letter-btn {
+            height: 90px;
+            font-size: 2.5rem;
+            border: none;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            cursor: pointer;
+            font-weight: 900;
+            transition: 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            font-family: 'Cairo', sans-serif;
+        }
+
+        .letter-btn:hover { transform: scale(1.1); box-shadow: var(--shadow); }
+
+        /* شاشة اللعب */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            padding: 15px 25px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .stars-display { font-size: 1.8rem; color: #f1c40f; font-weight: 900; }
+        .back-btn { padding: 10px 20px; background: var(--danger); color: white; border: none; border-radius: 12px; cursor: pointer; font-weight: bold; }
+
+        .game-card {
+            background: white;
+            padding: 30px;
+            border-radius: 30px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .image-container {
+            position: relative;
+            height: 200px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            background: #fff9f9;
+            border-radius: 20px;
+            border: 4px solid #ffecec;
+        }
+
+        /* تحسين عرض الرموز التعبيرية كصور */
+        .word-emoji {
+            font-size: 120px;
+            line-height: 1;
+            transition: 0.3s;
+            display: block;
+            filter: drop-shadow(0 10px 20px rgba(0,0,0,0.1));
+        }
+
+        .word-emoji.hidden { opacity: 0.1; filter: blur(15px); }
+
+        .slots-container {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            min-height: 80px;
+        }
+
+        .slot {
+            width: 65px;
+            height: 85px;
+            border: 3px dashed #ddd;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            background: #fdfdfd;
+            cursor: pointer;
+            transition: 0.3s;
+            font-family: 'Noto Naskh Arabic', 'Amiri', serif;
+        }
+
+        .slot.filled {
+            border-style: solid;
+            border-color: var(--secondary);
+            background: #e0fbfc;
+            color: var(--dark);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        /* لوحة أشكال الحروف */
+        .shapes-panel {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 20px;
+            border: 2px solid #eee;
+        }
+
+        .shapes-title { font-size: 1rem; color: #666; margin-bottom: 15px; font-weight: bold; }
+
+        .shapes-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .shape-btn {
+            width: 60px;
+            height: 75px;
+            border: none;
+            border-radius: 12px;
+            background: white;
+            font-size: 2rem;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            transition: 0.2s;
+            font-family: 'Noto Naskh Arabic', 'Amiri', serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .shape-btn:hover { transform: translateY(-3px); box-shadow: 0 6px 15px rgba(0,0,0,0.15); background: var(--light); }
+        .shape-btn.used { opacity: 0.3; pointer-events: none; }
+
+        .controls { display: flex; gap: 15px; justify-content: center; }
+        .control-btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 15px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 1.1rem;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        .next-word-btn { background: linear-gradient(45deg, #4ecdc4, #45b7d1); }
+        .sound-btn { background: linear-gradient(45deg, #6c5ce7, #a29bfe); display: flex; align-items: center; gap: 10px; }
+
+        /* شاشة المكافأة */
+        .reward-screen { text-align: center; padding: 50px; }
+        .reward-box { background: white; padding: 60px; border-radius: 40px; box-shadow: var(--shadow); }
+        .reward-emoji { font-size: 6rem; margin-bottom: 20px; animation: bounce 1s infinite; }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+
+        @media (max-width: 600px) {
+            .letter-btn { height: 70px; font-size: 1.8rem; }
+            .slot { width: 50px; height: 70px; font-size: 1.8rem; }
+            .shape-btn { width: 50px; height: 65px; font-size: 1.5rem; }
+            .word-emoji { font-size: 80px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- شاشة اختيار الحرف -->
+        <div id="lettersScreen" class="screen active">
+            <h1 style="text-align:center; color:#764ba2; margin-bottom:30px; font-size:2.5rem;">🌟 نجوم الحروف 🌟</h1>
+            <div class="letter-grid" id="letterGrid"></div>
+        </div>
+
+        <!-- شاشة اللعب -->
+        <div id="gameScreen" class="screen">
+            <div class="top-bar">
+                <button class="back-btn" onclick="showScreen('lettersScreen')">← رجوع</button>
+                <div class="stars-display" id="starsDisplay">⭐ 0</div>
+                <div id="progressText" style="font-weight:bold;">الكلمة 1/20</div>
+            </div>
+
+            <div class="game-card">
+                <div class="image-container" onclick="toggleImage()">
+                    <div class="word-emoji" id="wordEmoji">🦁</div>
+                    <div style="position:absolute; bottom:10px; font-size:0.8rem; color:#999;">اضغط لإخفاء الصورة</div>
+                </div>
+
+                <div class="slots-container" id="slotsContainer"></div>
+
+                <div class="shapes-panel">
+                    <div class="shapes-title">اختر شكل الحرف المناسب:</div>
+                    <div class="shapes-grid" id="shapesGrid"></div>
+                </div>
+
+                <div class="controls">
+                    <button class="control-btn sound-btn" onclick="speakWord()">🔊 اسمع الكلمة</button>
+                    <button class="control-btn next-word-btn" onclick="skipWord()">الكلمة التالية →</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- شاشة المكافأة -->
+        <div id="rewardScreen" class="screen reward-screen">
+            <div class="reward-box">
+                <div class="reward-emoji">🎉</div>
+                <h2 style="font-size:3rem; color:var(--primary); margin-bottom:20px;">برافو! ممتاز</h2>
+                <p style="font-size:1.5rem; margin-bottom:30px;">لقد ركبت الكلمة بشكل صحيح!</p>
+                <button class="control-btn next-word-btn" style="padding:20px 50px; font-size:1.5rem;" onclick="nextWord()">تابع اللعب ✨</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>سكينة الشيخ محمد النجار © 2026 </footer>
+
+    <script>
+        // قاعدة بيانات أشكال الحروف العربية (مدمجة لضمان العمل Offline)
+        const arabicShapes = {
+            'أ': { isolated: 'أ', initial: 'أ', medial: 'ـأ', final: 'ـأ' },
+            'ب': { isolated: 'ب', initial: 'بـ', medial: 'ـبـ', final: 'ـب' },
+            'ت': { isolated: 'ت', initial: 'تـ', medial: 'ـتـ', final: 'ـت' },
+            'ث': { isolated: 'ث', initial: 'ثـ', medial: 'ـثـ', final: 'ـث' },
+            'ج': { isolated: 'ج', initial: 'جـ', medial: 'ـجـ', final: 'ـج' },
+            'ح': { isolated: 'ح', initial: 'حـ', medial: 'ـحـ', final: 'ـح' },
+            'خ': { isolated: 'خ', initial: 'خـ', medial: 'ـجـ', final: 'ـخ' },
+            'د': { isolated: 'د', initial: 'د', medial: 'ـد', final: 'ـد' },
+            'ذ': { isolated: 'ذ', initial: 'ذ', medial: 'ـذ', final: 'ـذ' },
+            'ر': { isolated: 'ر', initial: 'ر', medial: 'ـر', final: 'ـر' },
+            'ز': { isolated: 'ز', initial: 'ز', medial: 'ـز', final: 'ـز' },
+            'س': { isolated: 'س', initial: 'سـ', medial: 'ـسـ', final: 'ـس' },
+            'ش': { isolated: 'ش', initial: 'شـ', medial: 'ـشـ', final: 'ـش' },
+            'ص': { isolated: 'ص', initial: 'صـ', medial: 'ـصـ', final: 'ـص' },
+            'ض': { isolated: 'ض', initial: 'ضـ', medial: 'ـضـ', final: 'ـض' },
+            'ط': { isolated: 'ط', initial: 'طـ', medial: 'ـطـ', final: 'ـط' },
+            'ظ': { isolated: 'ظ', initial: 'ظـ', medial: 'ـظـ', final: 'ـظ' },
+            'ع': { isolated: 'ع', initial: 'عـ', medial: 'ـعـ', final: 'ـع' },
+            'غ': { isolated: 'غ', initial: 'غـ', medial: 'ـغـ', final: 'ـغ' },
+            'ف': { isolated: 'ف', initial: 'فـ', medial: 'ـفـ', final: 'ـف' },
+            'ق': { isolated: 'ق', initial: 'قـ', medial: 'ـقـ', final: 'ـق' },
+            'ك': { isolated: 'ك', initial: 'كـ', medial: 'ـكـ', final: 'ـك' },
+            'ل': { isolated: 'ل', initial: 'لـ', medial: 'ـلـ', final: 'ـل' },
+            'م': { isolated: 'م', initial: 'مـ', medial: 'ـمـ', final: 'ـم' },
+            'ن': { isolated: 'ن', initial: 'نـ', medial: 'ـنـ', final: 'ـن' },
+            'ه': { isolated: 'ه', initial: 'هـ', medial: 'ـهـ', final: 'ـه' },
+            'و': { isolated: 'و', initial: 'و', medial: 'ـو', final: 'ـو' },
+            'ي': { isolated: 'ي', initial: 'يـ', medial: 'ـيـ', final: 'ـي' },
+            'ة': { isolated: 'ة', initial: 'ة', medial: 'ـة', final: 'ـة' },
+            'ى': { isolated: 'ى', initial: 'ى', medial: 'ـى', final: 'ـى' }
+        };
+
+        const nonConnectors = ['أ', 'د', 'ذ', 'ر', 'ز', 'و', 'ة', ' ', 'ء'];
+
+        function getCorrectShape(word, index) {
+            const char = word[index];
+            const shapes = arabicShapes[char];
+            if (!shapes) return char;
+
+            const isFirst = index === 0;
+            const isLast = index === word.length - 1;
+            const prevChar = isFirst ? null : word[index - 1];
+            const canConnectPrev = prevChar && !nonConnectors.includes(prevChar);
+
+            if (isFirst && isLast) return shapes.isolated;
+            if (isFirst) return shapes.initial;
+            if (isLast) return canConnectPrev ? shapes.final : shapes.isolated;
+            return canConnectPrev ? shapes.medial : shapes.initial;
+        }
+
+        // بيانات الكلمات (28 حرف × 20 كلمة)
+        const wordsData = {
+            'أ': [{w:'أسد',e:'🦁'},{w:'أرنب',e:'🐰'},{w:'أناناس',e:'🍍'},{w:'أخطبوط',e:'🐙'},{w:'أوزة',e:'🦢'},{w:'أبريق',e:'🫖'},{w:'ألوان',e:'🎨'},{w:'أرز',e:'🍚'},{w:'أذن',e:'👂'},{w:'أصبع',e:'☝️'},{w:'أرجوحة',e:'🎡'},{w:'أرض',e:'🌍'},{w:'أسنان',e:'🦷'},{w:'أب',e:'👨'},{w:'أم',e:'👩'},{w:'أخ',e:'👦'},{w:'أخت',e:'👧'},{w:'أريكة',e:'🛋️'},{w:'أبرة',e:'🪡'},{w:'أبريل',e:'📅'}],
+            'ب': [{w:'بطة',e:'🦆'},{w:'بقرة',e:'🐄'},{w:'بيت',e:'🏠'},{w:'برتقال',e:'🍊'},{w:'بطيخ',e:'🍉'},{w:'بومة',e:'🦉'},{w:'بحر',e:'🌊'},{w:'بنت',e:'👧'},{w:'باب',e:'🚪'},{w:'بصل',e:'🧅'},{w:'ببغاء',e:'🦜'},{w:'برج',e:'🗼'},{w:'بسكويت',e:'🍪'},{w:'بالون',e:'🎈'},{w:'بندقية',e:'🔫'},{w:'بئر',e:'🕳️'},{w:'بركان',e:'🌋'},{w:'بريد',e:'📮'},{w:'بطاطس',e:'🥔'},{w:'بذرة',e:'🌱'}],
+            'ت': [{w:'تفاح',e:'🍎'},{w:'تمساح',e:'🐊'},{w:'تاج',e:'👑'},{w:'تلفاز',e:'📺'},{w:'توت',e:'🫐'},{w:'تمر',e:'🌴'},{w:'تنين',e:'🐉'},{w:'تلفون',e:'📞'},{w:'تراب',e:'🏜️'},{w:'تمثال',e:'🗿'},{w:'تلميذ',e:'🧑‍🎓'},{w:'تنورة',e:'👗'},{w:'تذكرة',e:'🎟️'},{w:'تزلج',e:'🎿'},{w:'تحدي',e:'🏆'},{w:'تعب',e:'😫'},{w:'تفوق',e:'🌟'},{w:'تفكير',e:'🤔'},{w:'توفير',e:'💰'},{w:'توقيع',e:'✍️'}],
+            'ث': [{w:'ثعلب',e:'🦊'},{w:'ثعبان',e:'🐍'},{w:'ثور',e:'🐂'},{w:'ثوم',e:'🧄'},{w:'ثوب',e:'🥋'},{w:'ثلج',e:'❄️'},{w:'ثريا',e:'💡'},{w:'ثلاجة',e:'🧊'},{w:'ثمرة',e:'🍎'},{w:'ثقب',e:'🕳️'},{w:'ثمن',e:'🏷️'},{w:'ثلاثة',e:'3️⃣'},{w:'ثانية',e:'⏱️'},{w:'ثبات',e:'⚓'},{w:'ثقافة',e:'📚'},{w:'ثقة',e:'🤝'},{w:'ثقيل',e:'🏋️'},{w:'ثراء',e:'💎'},{w:'ثورة',e:'🔥'},{w:'ثدييات',e:'🐾'}],
+            'ج': [{w:'جمل',e:'🐪'},{w:'جرس',e:'🔔'},{w:'جزر',e:'🥕'},{w:'جبل',e:'⛰️'},{w:'جبن',e:'🧀'},{w:'جسر',e:'🌉'},{w:'جندي',e:'💂'},{w:'جناح',e:'🪶'},{w:'جوافة',e:'🍐'},{w:'جورب',e:'🧦'},{w:'جدار',e:'🧱'},{w:'جد',e:'👴'},{w:'جدة',e:'👵'},{w:'جسم',e:'👤'},{w:'جيب',e:'👖'},{w:'جائزة',e:'🏆'},{w:'جامعة',e:'🏫'},{w:'جرار',e:'🚜'},{w:'جريدة',e:'📰'},{w:'جواهر',e:'💎'}],
+            'ح': [{w:'حصان',e:'🐎'},{w:'حوت',e:'🐋'},{w:'حمار',e:'🫏'},{w:'حليب',e:'🥛'},{w:'حلوى',e:'🍬'},{w:'حقيبة',e:'💼'},{w:'حذاء',e:'👟'},{w:'حديقة',e:'🏡'},{w:'حمام',e:'🕊️'},{w:'حبل',e:'🪢'},{w:'حائط',e:'🧱'},{w:'حلم',e:'💭'},{w:'حلق',e:'👂'},{w:'حاسوب',e:'💻'},{w:'حاكم',e:'👑'},{w:'حريق',e:'🔥'},{w:'حساب',e:'🧮'},{w:'حساء',e:'🥣'},{w:'حشرة',e:'🐛'},{w:'حضن',e:'🫂'}],
+            'خ': [{w:'خروف',e:'🐑'},{w:'خيار',e:'🥒'},{w:'خبز',e:'🍞'},{w:'خاتم',e:'💍'},{w:'خيمة',e:'⛺'},{w:'خريطة',e:'🗺️'},{w:'خشب',e:'🪵'},{w:'خفاش',e:'🦇'},{w:'خوخ',e:'🍑'},{w:'خزانة',e:'🗄️'},{w:'خيط',e:'🧵'},{w:'خال',e:'👨'},{w:'خالة',e:'👩'},{w:'خريف',e:'🍂'},{w:'خس',e:'🥬'},{w:'خنفساء',e:'🐞'},{w:'خنجر',e:'🗡️'},{w:'خوذة',e:'🪖'},{w:'خلاط',e:'🌪️'},{w:'خادم',e:'🤵'}],
+            'د': [{w:'دب',e:'🐻'},{w:'ديك',e:'🐓'},{w:'دجاجة',e:'🐔'},{w:'دراجة',e:'🚲'},{w:'دفتر',e:'📓'},{w:'دلو',e:'🪣'},{w:'دواء',e:'💊'},{w:'دلفين',e:'🐬'},{w:'دودة',e:'🐛'},{w:'دخان',e:'💨'},{w:'درع',e:'🛡️'},{w:'درج',e:'🪜'},{w:'دبوس',e:'📌'},{w:'دائرة',e:'⭕'},{w:'دبابة',e:'🚜'},{w:'دكان',e:'🏪'},{w:'دمية',e:'🧸'},{w:'دماغ',e:'🧠'},{w:'دينار',e:'💰'},{w:'دبوس',e:'📍'}],
+            'ذ': [{w:'ذئب',e:'🐺'},{w:'ذرة',e:'🌽'},{w:'ذبابة',e:'🪰'},{w:'ذيل',e:'🐕'},{w:'ذراع',e:'💪'},{w:'ذهب',e:'💰'},{w:'ذقن',e:'🧔'},{w:'ذكريات',e:'📸'},{w:'ذكي',e:'💡'},{w:'ذوق',e:'👅'},{w:'ذروة',e:'🏔️'},{w:'ذبول',e:'🥀'},{w:'ذبح',e:'🔪'},{w:'ذنب',e:'👿'},{w:'ذات',e:'👤'},{w:'ذهاب',e:'🚶'},{w:'ذوبان',e:'🫠'},{w:'ذعر',e:'😨'},{w:'ذخيرة',e:'🔫'},{w:'ذبول',e:'🍂'}],
+            'ر': [{w:'رجل',e:'👨'},{w:'رأس',e:'👤'},{w:'رمان',e:'🍎'},{w:'ريشة',e:'🪶'},{w:'رمل',e:'🏖️'},{w:'رعد',e:'⚡'},{w:'روبوت',e:'🤖'},{w:'رسم',e:'🎨'},{w:'راديو',e:'📻'},{w:'رف',e:'🪜'},{w:'رسالة',e:'✉️'},{w:'رقم',e:'🔢'},{w:'رئة',e:'🫁'},{w:'ربيع',e:'🌸'},{w:'رضيع',e:'👶'},{w:'رائد',e:'👨‍🚀'},{w:'رصاص',e:'✏️'},{w:'رغيف',e:'🍞'},{w:'رقص',e:'💃'},{w:'ركض',e:'🏃'}],
+            'ز': [{w:'زرافة',e:'🦒'},{w:'زهرة',e:'🌸'},{w:'زيتون',e:'🫒'},{w:'زبادي',e:'🥛'},{w:'زجاج',e:'🥛'},{w:'زيت',e:'🛢️'},{w:'زورق',e:'🛶'},{w:'زينة',e:'🎊'},{w:'زمن',e:'⏳'},{w:'زلاجة',e:'🛷'},{w:'زفير',e:'🌬️'},{w:'زحام',e:'🚗'},{w:'زفاف',e:'👰'},{w:'زفير',e:'😮‍💨'},{w:'زاوية',e:'📐'},{w:'زئبق',e:'🌡️'},{w:'زبيب',e:'🍇'},{w:'زفير',e:'💎'},{w:'زراعة',e:'🚜'},{w:'زلزال',e:'🫨'}],
+            'س': [{w:'سمكة',e:'🐟'},{w:'سيارة',e:'🚗'},{w:'ساعة',e:'⌚'},{w:'سرير',e:'🛏️'},{w:'سماء',e:'🌌'},{w:'سفينة',e:'🚢'},{w:'سلة',e:'🧺'},{w:'سكين',e:'🔪'},{w:'سنجاب',e:'🐿️'},{w:'سحاب',e:'☁️'},{w:'سوق',e:'🛒'},{w:'سلاح',e:'⚔️'},{w:'سجادة',e:'🧶'},{w:'سوار',e:'💍'},{w:'سهم',e:'🏹'},{w:'ساق',e:'🦵'},{w:'سقف',e:'🏠'},{w:'سلطة',e:'🥗'},{w:'سفر',e:'✈️'},{w:'سكون',e:'🤫'}],
+            'ش': [{w:'شمس',e:'☀️'},{w:'شجرة',e:'🌳'},{w:'شباك',e:'🪟'},{w:'شاي',e:'☕'},{w:'شوكولاتة',e:'🍫'},{w:'شرطي',e:'👮'},{w:'شاطئ',e:'🏖️'},{w:'شعر',e:'💇'},{w:'شمعة',e:'🕯️'},{w:'شوكة',e:'🍴'},{w:'شاحنة',e:'🚚'},{w:'شلال',e:'🌊'},{w:'شتاء',e:'❄️'},{w:'شراع',e:'⛵'},{w:'شعار',e:'🛡️'},{w:'شاشة',e:'🖥️'},{w:'شجاعة',e:'🦁'},{w:'شروق',e:'🌅'},{w:'شريحة',e:'🍟'},{w:'شريان',e:'❤️'}],
+            'ص': [{w:'صقر',e:'🦅'},{w:'صاروخ',e:'🚀'},{w:'صندوق',e:'📦'},{w:'صابون',e:'🧼'},{w:'صياد',e:'🎣'},{w:'صورة',e:'🖼️'},{w:'صوت',e:'🔊'},{w:'صيف',e:'☀️'},{w:'صحن',e:'🍽️'},{w:'صخر',e:'🪨'},{w:'صمغ',e:'🧪'},{w:'صنبور',e:'🚰'},{w:'صيدلية',e:'💊'},{w:'صديق',e:'👬'},{w:'صغير',e:'👶'},{w:'صلاة',e:'🕌'},{w:'صليب',e:'✝️'},{w:'صناعة',e:'🏭'},{w:'صبار',e:'🌵'},{w:'صقر',e:'🐦'}],
+            'ض': [{w:'ضفدع',e:'🐸'},{w:'ضابط',e:'👮'},{w:'ضرس',e:'🦷'},{w:'ضوء',e:'💡'},{w:'ضباب',e:'🌫️'},{w:'ضمادة',e:'🩹'},{w:'ضحك',e:'😂'},{w:'ضخم',e:'🐘'},{w:'ضيق',e:'🤏'},{w:'ضياع',e:'❓'},{w:'ضمان',e:'📜'},{w:'ضريبة',e:'💸'},{w:'ضجيج',e:'📢'},{w:'ضفة',e:'🏖️'},{w:'ضيافة',e:'☕'},{w:'ضرر',e:'⚠️'},{w:'ضرب',e:'🥊'},{w:'ضلع',e:'🦴'},{w:'ضمير',e:'😇'},{w:'ضمان',e:'🤝'}],
+            'ط': [{w:'طائرة',e:'✈️'},{w:'طاولة',e:'🪑'},{w:'طبيب',e:'👨‍⚕️'},{w:'طاووس',e:'🦚'},{w:'طبل',e:'🥁'},{w:'طريق',e:'🛣️'},{w:'طعام',e:'🍲'},{w:'طفل',e:'👶'},{w:'طين',e:'💩'},{w:'طابع',e:'✉️'},{w:'طاقة',e:'⚡'},{w:'طرحة',e:'👰'},{w:'طرد',e:'📦'},{w:'طعم',e:'👅'},{w:'طائر',e:'🐦'},{w:'طحين',e:'🌾'},{w:'طباخ',e:'👨‍🍳'},{w:'طباشير',e:'🖍️'},{w:'طلاء',e:'🎨'},{w:'طلب',e:'📝'}],
+            'ظ': [{w:'ظرف',e:'✉️'},{w:'ظل',e:'👤'},{w:'ظفر',e:'💅'},{w:'ظهر',e:'👤'},{w:'ظبي',e:'🦌'},{w:'ظلام',e:'🌑'},{w:'ظلم',e:'⚖️'},{w:'ظن',e:'💭'},{w:'ظهور',e:'🌅'},{w:'ظريف',e:'🤡'},{w:'ظرف',e:'📂'},{w:'ظفر',e:'🏆'},{w:'ظلال',e:'🌳'},{w:'ظرف',e:'📦'},{w:'ظلام',e:'🌃'},{w:'ظهور',e:'🌸'},{w:'ظبي',e:'🐐'},{w:'ظرف',e:'💌'},{w:'ظل',e:'🕶️'},{w:'ظفر',e:'🦶'}],
+            'ع': [{w:'عين',e:'👁️'},{w:'عصفور',e:'🐦'},{w:'عنب',e:'🍇'},{w:'علم',e:'🚩'},{w:'عربة',e:'🛒'},{w:'عسل',e:'🍯'},{w:'عنكبوت',e:'🕷️'},{w:'عطر',e:'🧴'},{w:'عظم',e:'🦴'},{w:'عشب',e:'🌿'},{w:'عجلة',e:'🎡'},{w:'عصا',e:'🦯'},{w:'عقد',e:'📿'},{w:'عالم',e:'🌍'},{w:'عائلة',e:'👪'},{w:'عشاء',e:'🍽️'},{w:'عضلات',e:'💪'},{w:'عطلة',e:'🏖️'},{w:'عصفور',e:'🐤'},{w:'عمر',e:'⏳'}],
+            'غ': [{w:'غزالة',e:'🦌'},{w:'غراب',e:'🐦'},{w:'غيمة',e:'☁️'},{w:'غسالة',e:'🧺'},{w:'غابة',e:'🌳'},{w:'غداء',e:'🍲'},{w:'غواصة',e:'🚢'},{w:'غراء',e:'🧪'},{w:'غصن',e:'🌿'},{w:'غبار',e:'🌫️'},{w:'غرفة',e:'🛌'},{w:'غطاء',e:'🛌'},{w:'غناء',e:'🎤'},{w:'غني',e:'💰'},{w:'غريب',e:'👽'},{w:'غضب',e:'😡'},{w:'غوص',e:'🤿'},{w:'غزال',e:'🐐'},{w:'غلاف',e:'📖'},{w:'غليون',e:'🚬'}],
+            'ف': [{w:'فيل',e:'🐘'},{w:'فراشة',e:'🦋'},{w:'فراولة',e:'🍓'},{w:'فستان',e:'👗'},{w:'فأر',e:'🐭'},{w:'فانوس',e:'🏮'},{w:'فأس',e:'🪓'},{w:'فم',e:'👄'},{w:'فلفل',e:'🫑'},{w:'فضاء',e:'🚀'},{w:'فواكه',e:'🍎'},{w:'فريق',e:'🤝'},{w:'فوز',e:'🏆'},{w:'فراش',e:'🛌'},{w:'فصل',e:'🏫'},{w:'فكرة',e:'💡'},{w:'فرح',e:'😊'},{w:'فرن',e:'🍳'},{w:'فرشاة',e:'🖌️'},{w:'فنجان',e:'☕'}],
+            'ق': [{w:'قرد',e:'🐒'},{w:'قطة',e:'🐱'},{w:'قلم',e:'✏️'},{w:'قمر',e:'🌙'},{w:'قارب',e:'⛵'},{w:'قصر',e:'🏰'},{w:'قلب',e:'❤️'},{w:'قبعة',e:'🎩'},{w:'قفل',e:'🔒'},{w:'قطار',e:'🚂'},{w:'قماش',e:'🧶'},{w:'قوة',e:'💪'},{w:'قانون',e:'⚖️'},{w:'قرية',e:'🏡'},{w:'قديم',e:'🏺'},{w:'قريب',e:'📍'},{w:'قراءة',e:'📖'},{w:'قهوة',e:'☕'},{w:'قناع',e:'🎭'},{w:'قنبلة',e:'💣'}],
+            'ك': [{w:'كلب',e:'🐶'},{w:'كتاب',e:'📖'},{w:'كرسي',e:'🪑'},{w:'كرة',e:'⚽'},{w:'كعكة',e:'🍰'},{w:'كمثرى',e:'🍐'},{w:'كوب',e:'🥛'},{w:'كهف',e:'🕳️'},{w:'كوكب',e:'🪐'},{w:'كمبيوتر',e:'💻'},{w:'كنز',e:'💰'},{w:'كيس',e:'🛍️'},{w:'كتف',e:'👤'},{w:'كبير',e:'🐘'},{w:'كلام',e:'💬'},{w:'كف',e:'✋'},{w:'كوبرا',e:'🐍'},{w:'كيمياء',e:'🧪'},{w:'كنيسة',e:'⛪'},{w:'كشاف',e:'🔦'}],
+            'ل': [{w:'ليمون',e:'🍋'},{w:'لبن',e:'🥛'},{w:'لعبة',e:'🧸'},{w:'لسان',e:'👅'},{w:'لحم',e:'🥩'},{w:'لؤلؤ',e:'💎'},{w:'ليل',e:'🌃'},{w:'لون',e:'🎨'},{w:'لوحة',e:'🖼️'},{w:'لص',e:'🥷'},{w:'لوز',e:'🥜'},{w:'لهب',e:'🔥'},{w:'لحية',e:'🧔'},{w:'لغم',e:'💣'},{w:'لقلق',e:'🐦'},{w:'لفت',e:'🥬'},{w:'لجام',e:'🐎'},{w:'لغة',e:'🗣️'},{w:'لكمة',e:'🥊'},{w:'لؤلؤ',e:'🐚'}],
+            'م': [{w:'موز',e:'🍌'},{w:'مفتاح',e:'🔑'},{w:'مقص',e:'✂️'},{w:'مدرسة',e:'🏫'},{w:'مكتب',e:'📁'},{w:'ماء',e:'💧'},{w:'ماعز',e:'🐐'},{w:'مظلة',e:'☂️'},{w:'ملعقة',e:'🥄'},{w:'مرآة',e:'🪞'},{w:'مذياع',e:'📻'},{w:'مطر',e:'🌧️'},{w:'ملك',e:'👑'},{w:'ملكة',e:'👸'},{w:'مسجد',e:'🕌'},{w:'مخ',e:'🧠'},{w:'ملح',e:'🧂'},{w:'مشمش',e:'🍑'},{w:'مهرج',e:'🤡'},{w:'ميزان',e:'⚖️'}],
+            'ن': [{w:'نمر',e:'🐯'},{w:'نحلة',e:'🐝'},{w:'نجمة',e:'⭐'},{w:'نملة',e:'🐜'},{w:'نظارة',e:'👓'},{w:'نار',e:'🔥'},{w:'نافذة',e:'🪟'},{w:'نهر',e:'🏞️'},{w:'نخيل',e:'🌴'},{w:'نقود',e:'💰'},{w:'نادي',e:'🏟️'},{w:'نوم',e:'😴'},{w:'نصيحة',e:'💡'},{w:'نور',e:'💡'},{w:'نبات',e:'🌱'},{w:'نحاس',e:'🪙'},{w:'نسر',e:'🦅'},{w:'نمر',e:'🐆'},{w:'نعل',e:'👡'},{w:'نفس',e:'👤'}],
+            'ه': [{w:'هلال',e:'🌙'},{w:'هاتف',e:'📞'},{w:'هدية',e:'🎁'},{w:'هرم',e:'📐'},{w:'هدهد',e:'🐦'},{w:'هواء',e:'🌬️'},{w:'هبوط',e:'🛬'},{w:'هجوم',e:'⚔️'},{w:'هواية',e:'🎨'},{w:'هندسة',e:'📐'},{w:'هدوء',e:'🤫'},{w:'هيكل',e:'🦴'},{w:'هلال',e:'🌛'},{w:'هضبة',e:'⛰️'},{w:'هجرة',e:'✈️'},{w:'هزيمة',e:'🏳️'},{w:'هدف',e:'🎯'},{w:'هوية',e:'🆔'},{w:'هيبة',e:'👑'},{w:'هتاف',e:'📢'}],
+            'و': [{w:'ولد',e:'👦'},{w:'وردة',e:'🌹'},{w:'وحيد القرن',e:'🦏'},{w:'ورقة',e:'📄'},{w:'وسادة',e:'🛌'},{w:'وقت',e:'⏰'},{w:'وطواط',e:'🦇'},{w:'وزن',e:'⚖️'},{w:'وجبة',e:'🍱'},{w:'وجه',e:'👤'},{w:'وادي',e:'🏞️'},{w:'وعاء',e:'🥣'},{w:'وشاح',e:'🧣'},{w:'وفاء',e:'🤝'},{w:'وقوف',e:'🧍'},{w:'وصول',e:'🏁'},{w:'وعد',e:'🤙'},{w:'وقود',e:'⛽'},{w:'وحش',e:'👹'},{w:'وضوء',e:'💧'}],
+            'ي': [{w:'يد',e:'✋'},{w:'يمامة',e:'🕊️'},{w:'ياسمين',e:'🌼'},{w:'يقطين',e:'🎃'},{w:'ياقوت',e:'💎'},{w:'يوم',e:'📅'},{w:'يمين',e:'➡️'},{w:'يسار',e:'⬅️'},{w:'ينبوع',e:'⛲'},{w:'يخت',e:'🛥️'},{w:'يابسة',e:'🏜️'},{w:'يأس',e:'😞'},{w:'يقظة',e:'👁️'},{w:'يورو',e:'💶'},{w:'يونيو',e:'📅'},{w:'يناير',e:'📅'},{w:'يوبيل',e:'🎊'},{w:'يوجا',e:'🧘'},{w:'يود',e:'🧪'},{w:'يرقة',e:'🐛'}]
+        };
+
+        let gameState = {
+            currentLetter: 'أ',
+            wordIndex: 0,
+            stars: 0,
+            currentWord: '',
+            userAnswer: [],
+            imageHidden: false
+        };
+
+        // تهيئة الحروف
+        function initLetters() {
+            const grid = document.getElementById('letterGrid');
+            grid.innerHTML = '';
+            Object.keys(wordsData).forEach((l, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'letter-btn';
+                btn.textContent = l;
+                btn.onclick = () => startLetter(l);
+                grid.appendChild(btn);
+            });
+        }
+
+        function startLetter(l) {
+            gameState.currentLetter = l;
+            gameState.wordIndex = 0;
+            loadWord();
+            showScreen('gameScreen');
+        }
+
+        function loadWord() {
+            const data = wordsData[gameState.currentLetter][gameState.wordIndex];
+            gameState.currentWord = data.w;
+            gameState.userAnswer = Array(data.w.length).fill(null);
+            gameState.imageHidden = false;
+
+            document.getElementById('wordEmoji').textContent = data.e;
+            document.getElementById('wordEmoji').classList.remove('hidden');
+            document.getElementById('progressText').textContent = `الكلمة ${gameState.wordIndex + 1}/20 | الحرف: ${gameState.currentLetter}`;
+            
+            renderSlots();
+            renderShapes();
+        }
+
+        function renderSlots() {
+            const container = document.getElementById('slotsContainer');
+            container.innerHTML = '';
+            gameState.userAnswer.forEach((char, i) => {
+                const div = document.createElement('div');
+                div.className = `slot ${char ? 'filled' : ''}`;
+                div.textContent = char || '';
+                div.onclick = () => removeChar(i);
+                container.appendChild(div);
+            });
+        }
+
+        function renderShapes() {
+            const container = document.getElementById('shapesGrid');
+            container.innerHTML = '';
+            
+            let correctShapes = [];
+            for(let i=0; i<gameState.currentWord.length; i++) {
+                correctShapes.push(getCorrectShape(gameState.currentWord, i));
+            }
+
+            const allChars = Object.keys(arabicShapes);
+            while(correctShapes.length < 12) {
+                const randomChar = allChars[Math.floor(Math.random() * allChars.length)];
+                const randomShapeType = ['isolated', 'initial', 'medial', 'final'][Math.floor(Math.random() * 4)];
+                const randomShape = arabicShapes[randomChar][randomShapeType];
+                if(!correctShapes.includes(randomShape)) correctShapes.push(randomShape);
+            }
+
+            correctShapes.sort(() => 0.5 - Math.random());
+
+            correctShapes.forEach(shape => {
+                const btn = document.createElement('button');
+                btn.className = 'shape-btn';
+                btn.textContent = shape;
+                btn.onclick = () => addChar(shape, btn);
+                container.appendChild(btn);
+            });
+        }
+
+        function addChar(shape, btn) {
+            const emptyIndex = gameState.userAnswer.indexOf(null);
+            if(emptyIndex !== -1) {
+                gameState.userAnswer[emptyIndex] = shape;
+                btn.classList.add('used');
+                renderSlots();
+                checkWin();
+            }
+        }
+
+        function removeChar(index) {
+            if(gameState.userAnswer[index]) {
+                const shape = gameState.userAnswer[index];
+                gameState.userAnswer[index] = null;
+                renderSlots();
+                Array.from(document.querySelectorAll('.shape-btn')).forEach(btn => {
+                    if(btn.textContent === shape && btn.classList.contains('used')) {
+                        btn.classList.remove('used');
+                    }
+                });
+            }
+        }
+
+        function checkWin() {
+            if(gameState.userAnswer.includes(null)) return;
+
+            let isCorrect = true;
+            for(let i=0; i<gameState.currentWord.length; i++) {
+                if(gameState.userAnswer[i] !== getCorrectShape(gameState.currentWord, i)) {
+                    isCorrect = false;
+                    break;
+                }
+            }
+
+            if(isCorrect) {
+                gameState.stars += 10;
+                updateStars();
+                setTimeout(() => showScreen('rewardScreen'), 500);
+            } else {
+                const slots = document.getElementById('slotsContainer');
+                slots.style.animation = 'shake 0.5s';
+                setTimeout(() => slots.style.animation = '', 500);
+            }
+        }
+
+        function nextWord() {
+            gameState.wordIndex++;
+            if(gameState.wordIndex < 20) {
+                loadWord();
+                showScreen('gameScreen');
+            } else {
+                showScreen('lettersScreen');
+            }
+        }
+
+        function skipWord() { nextWord(); }
+
+        function toggleImage() {
+            gameState.imageHidden = !gameState.imageHidden;
+            document.getElementById('wordEmoji').classList.toggle('hidden', gameState.imageHidden);
+        }
+
+        function speakWord() {
+            const msg = new SpeechSynthesisUtterance(gameState.currentWord);
+            msg.lang = 'ar-SA';
+            window.speechSynthesis.speak(msg);
+        }
+
+        function updateStars() {
+            document.getElementById('starsDisplay').textContent = `⭐ ${gameState.stars}`;
+        }
+
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        initLetters();
+    </script>
+    <style>
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+    </style>
+</body>
+</html>
